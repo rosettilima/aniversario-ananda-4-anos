@@ -11,6 +11,9 @@ window.CONVITE_CONFIG = {
   DATA_FESTA: "2027-01-23",
   HORA_FESTA: "18:30",
 
+  // Último dia para confirmar presença (AAAA-MM-DD). Vazio = sem prazo.
+  PRAZO_CONFIRMACAO: "2027-01-16",
+
   LOCAL_NOME: "Grelhatta Pizzaria",
   LOCAL_ENDERECO: "R. das Orquídeas, 2259 - A - Fátima, Teresina - PI, 64048-152",
   LOCAL_MAPA: "https://maps.app.goo.gl/RZvwgR53vbXad4m38?g_st=ic",

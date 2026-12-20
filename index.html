@@ -245,6 +245,20 @@ footer{text-align:center;padding:10px 18px 120px}
 .p-dir{margin-left:-4%;animation:flutua 3.6s ease-in-out .8s infinite}
 footer p{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--rosa-esc);margin-top:6px}
 
+/* prazo para confirmar */
+.prazo{display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 16px;border-radius:20px;
+  background:linear-gradient(135deg,#fff6cf 0%,#ffe1f0 100%);border:2.5px dashed var(--rosa);text-align:left}
+.prazo-icone{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px;
+  box-shadow:0 6px 14px -6px rgba(232,51,143,.55);animation:balanca 2.4s ease-in-out infinite}
+.prazo b{display:block;font-family:"Baloo 2";font-weight:800;font-size:20px;line-height:1.15;color:var(--rosa-esc)}
+.prazo small{display:block;margin-top:3px;font-size:14.5px;font-weight:700;color:var(--tinta-suave)}
+.prazo.urgente{background:linear-gradient(135deg,#ffd9e8 0%,#ffc4dd 100%)}
+.prazo-linha{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;background:#fff;
+  font-weight:800;font-size:15px;color:var(--rosa-esc);box-shadow:0 6px 14px -8px rgba(232,51,143,.6)}
+.barra .btn{flex-direction:column;gap:0;line-height:1.1}
+.barra .btn small{font-family:Nunito;font-weight:700;font-size:13px;opacity:.92}
+@keyframes balanca{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-6deg)}40%{transform:rotate(0)}}
+
 /* barra flutuante */
 .barra{
   position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:20;
@@ -319,6 +333,7 @@ footer p{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--rosa-e
           <h2>Seja bem-vindo à <em>Casa Mágica</em> da Ananda!</h2>
           <p><b>Ananda</b> está fazendo <b>4 aninhos</b> e, como presente, gostaria de viver uma noite muito especial ao lado de suas melhores amigas!</p>
           <span class="destaque">Você está convidado para uma festa gatástica! 💖</span>
+          <span class="prazo-linha" id="prazoLinha" hidden></span>
         </div>
         <div class="menina-wrap"><img class="menina" id="menina" src="img/menina.webp" alt="Ananda"></div>
       </div>
@@ -367,6 +382,10 @@ footer p{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--rosa-e
       <span class="etiqueta">💌 Confirmar presença</span>
       <div id="rsvpForm">
         <h2>Quem vai <em>comigo?</em></h2>
+        <div class="prazo" id="prazo" hidden>
+          <span class="prazo-icone" aria-hidden="true">⏰</span>
+          <div><b id="prazoTitulo"></b><small id="prazoSub"></small></div>
+        </div>
         <p class="rsvp-intro">Adicione o nome de cada pessoa que vai e marque se é <b>criança</b> ou <b>adulto</b>.</p>
         <div id="pessoas"></div>
         <button class="adicionar" id="btnAdd" type="button">➕ Adicionar mais uma pessoa</button>
@@ -412,7 +431,7 @@ footer p{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--rosa-e
   <p>Com carinho, Ananda 💖</p>
 </footer>
 
-<div class="barra" id="barra"><a class="btn btn-rosa" href="#confirmar">💌 Confirmar presença</a></div>
+<div class="barra" id="barra"><a class="btn btn-rosa" href="#confirmar">💌 Confirmar presença<small id="prazoBarra" hidden></small></a></div>
 
 <script>
 (() => {
@@ -513,6 +532,33 @@ footer p{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--rosa-e
     try { await navigator.clipboard.writeText(t); toast("Endereço copiado! 📋"); }
     catch { prompt("Copie o endereço:", t); }
   });
+
+  /* ---------- prazo para confirmar ---------- */
+  if (C.PRAZO_CONFIRMACAO) {
+    const fim = new Date(`${C.PRAZO_CONFIRMACAO}T23:59:59-03:00`);
+    if (!isNaN(fim)) {
+      const tz = { timeZone: "America/Fortaleza" };
+      const longo = fim.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", ...tz });
+      const curto = fim.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", ...tz });
+      const diaDe = d => new Date(d.toLocaleDateString("en-CA", tz) + "T12:00:00");
+      const faltam = Math.round((diaDe(fim) - diaDe(new Date())) / 864e5);
+      let sub;
+      if (faltam < 0) sub = "O prazo já passou, mas ainda dá tempo de avisar a gente! Confirme o quanto antes 💖";
+      else if (faltam === 0) sub = "É hoje o último dia! Confirme agora para garantir seu lugar 💖";
+      else if (faltam === 1) sub = "Falta só 1 dia! Assim a gente prepara tudo com muito carinho 💖";
+      else sub = `Faltam ${faltam} dias. Assim a gente prepara tudo com muito carinho 💖`;
+      $("#prazoTitulo").textContent = faltam < 0 ? "Confirme sua presença" : `Confirme até ${longo}`;
+      $("#prazoSub").textContent = sub;
+      $("#prazo").classList.toggle("urgente", faltam <= 3);
+      $("#prazo").hidden = false;
+      if (faltam >= 0) {
+        $("#prazoLinha").textContent = `⏰ Confirme sua presença até ${curto}`;
+        $("#prazoLinha").hidden = false;
+        $("#prazoBarra").textContent = faltam === 0 ? "último dia para confirmar!" : `até ${curto}`;
+        $("#prazoBarra").hidden = false;
+      }
+    }
+  }
 
   if (C.DATA_FESTA) {
     const alvo = new Date(`${C.DATA_FESTA}T${C.HORA_FESTA || "18:30"}:00-03:00`);
